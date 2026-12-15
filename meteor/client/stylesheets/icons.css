@@ -1,0 +1,28 @@
+/* Official Font Awesome Free SVGs; see LICENSES/FontAwesome-NOTICE.md. */
+.a4f-icon {
+    display: inline-block;
+    height: 1em;
+    width: 1.25em;
+    vertical-align: -.125em;
+    fill: currentColor;
+}
+.a4f-icon-large { font-size: 2em; }
+.a4f-icon-stack {
+    position: relative;
+    display: inline-block;
+    width: 2.5em;
+    height: 2em;
+    line-height: 2em;
+}
+.a4f-icon-overlay {
+    position: absolute;
+    inset: 0;
+    color: white;
+    text-align: center;
+}
+.a4f-icon-overlay-secrets { margin-left: 10px; text-align: left; }
+.a4f-icon-spinning .a4f-icon { animation: a4f-icon-spin 2s linear infinite; }
+@keyframes a4f-icon-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .a4f-icon-spinning .a4f-icon { animation: none; }
+}

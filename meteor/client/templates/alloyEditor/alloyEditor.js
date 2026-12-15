@@ -1,4 +1,5 @@
 import classie from 'classie'
+import { iconMarkup } from '../../../imports/ui/icons'
 import 'qtip2/src/core.css'
 import { Tracker } from 'meteor/tracker'
 import { getCommandsFromCode } from '../../../lib/editor/text'
@@ -9,8 +10,19 @@ import { copyToClipboard } from '../../lib/editor/clipboard'
 import { cmdChanged, isUnsatInstance,
     storeInstances,
     disableExec } from '../../lib/editor/state'
-import { initGraphViewer, updateGraph, visualizerIsEmpty } from '../../lib/visualizer/graphManipulationImpl'
+import { initGraphViewer, setVisualizerAppearance, updateGraph } from '../../lib/visualizer/graphManipulationImpl'
 import { clearEditorMarks } from '../../lib/editor/feedback'
+
+const appearanceStorageKey = 'alloy4fun.editor.appearance'
+
+function updateAppearanceButton(instance, appearance) {
+    instance.editorAppearance = appearance
+    const action = `Switch to ${appearance === 'dark' ? 'light' : 'dark'} mode`
+    const button = instance.find('#editor-appearance')
+    button.setAttribute('aria-label', action)
+    button.title = action
+    button.innerHTML = iconMarkup(appearance === 'dark' ? 'sun' : 'moon')
+}
 
 Template.alloyEditor.helpers({
     /**
@@ -118,6 +130,7 @@ Template.alloyEditor.helpers({
         return (s || m > 0 || (m > 0 && (m !== 1 || !isUnsatInstance(0)))) ? '' : 'hidden'
     },
 
+
     showFrozen() {
         return Session.get('frozen-message') ? '' : 'hidden'
     },
@@ -194,7 +207,7 @@ Template.alloyEditor.helpers({
     },
 
     nextShape() {
-        return Session.get('frozen-next') ? 'fa-arrow-right' : 'fa-times'
+        return Session.get('frozen-next') ? 'arrow-right' : 'times'
     },
 
 
@@ -220,15 +233,21 @@ Template.alloyEditor.helpers({
     instanceURL() {
         const id = Session.get('inst-url')
         return `${window.location.origin}/${id}`
-    },
-
-    isEmptyInstance() {
-        Session.get('inst-updated')
-        return visualizerIsEmpty() ? '' : 'hidden'
     }
 })
 
 Template.alloyEditor.events({
+    'click #editor-appearance'(event, instance) {
+        const appearance = instance.editorAppearance === 'dark' ? 'light' : 'dark'
+        textEditor.setAppearance(appearance)
+        setVisualizerAppearance(appearance)
+        updateAppearanceButton(instance, appearance)
+        try {
+            localStorage.setItem(appearanceStorageKey, appearance)
+        } catch (_) {
+            // An unavailable preference store must not prevent editing.
+        }
+    },
     keydown(e) {
         if (e.ctrlKey && e.key === 'e') {
             $('#exec > button').trigger('click')
@@ -259,6 +278,16 @@ Template.alloyEditor.events({
 })
 
 Template.alloyEditor.onRendered(function () {
+
+    let appearance = 'dark'
+    try {
+        if (localStorage.getItem(appearanceStorageKey) === 'light') appearance = 'light'
+    } catch (_) {
+        // Storage may be disabled; appearance still works for this mount.
+    }
+    textEditor.setAppearance(appearance)
+    setVisualizerAppearance(appearance)
+    updateAppearanceButton(this, appearance)
 
     window.onbeforeunload = function () {return false;}
 
@@ -323,21 +352,26 @@ function loadRouteModel(model) {
         const themeData = model.theme
         if (themeData) Session.set('visualizer-preferences', themeData)
 
-        // if a shared instance, process it
-        if (model.instance) {
+        if (model.instanceError) {
+            Session.set('log-message', model.instanceError)
+            Session.set('log-class', 'log-warning')
+        } else if (model.instance) {
 
             Session.set('from-instance', true)
-            if (!model.frozenmsg)
-                Session.set('log-message', 'Static shared instance. Execute model to iterate.')
-            Session.set('log-class', 'log-info')
             // A shared instance is canonical JSON; the visualizer builds the
             // graph from it and owns the viewport and interactions.
             const sharedDocument = model.instance.document || model.instance.graph
             const sharedStates = sharedDocument && (sharedDocument.states || sharedDocument.instance)
             if (Array.isArray(sharedStates) && sharedStates[0] && sharedStates[0].types) {
+                if (!model.frozenmsg)
+                    Session.set('log-message', 'Static shared instance. Execute model to iterate.')
+                Session.set('log-class', 'log-info')
                 initGraphViewer('instance')
                 storeInstances([sharedDocument])
                 updateGraph(sharedDocument, false, true)
+            } else {
+                Session.set('log-message', 'This shared instance is unavailable in the current format.')
+                Session.set('log-class', 'log-warning')
             }
 
         }

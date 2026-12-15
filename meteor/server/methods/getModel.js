@@ -1,8 +1,10 @@
 import { Meteor } from 'meteor/meteor'
 import { Model } from '../../lib/collections/model'
+import { postApi } from '../lib/api'
 import { extractSecrets,
     getCommandsFromCode,
-    containsValidSecret } from '../../lib/editor/text'
+    containsValidSecret,
+    executionSource } from '../../lib/editor/text'
 
 Meteor.methods({
 
@@ -62,16 +64,34 @@ async function getModelFromInstance(instanceId) {
     if (!instance) return // undefined if instance does not exist
     const model = await Model.findOneAsync(instance.model_id)
 
+    let originalCode
     if (!containsValidSecret(model.code)) {
         const o = await Model.findOneAsync(model.original)
-        const secs = extractSecrets(o.code).secret
+        originalCode = o.code
+        const secs = extractSecrets(originalCode).secret
         model.code = extractSecrets(model.code).public
         // register secret commands
         const seccms = getCommandsFromCode(secs)
         if (seccms) model.sec_commands = seccms
     }
 
-    model.instance = instance // so that frontend can access the instance
+    // New shares already contain a canonical document. Convert only historical
+    // graph envelopes, using the source that was executed (including inherited
+    // secret paragraphs), without changing the saved record or model theme.
+    if (Array.isArray(instance.graph?.states)) {
+        model.instance = instance
+    } else {
+        try {
+            const document = JSON.parse(await postApi('/enrichInstance', {
+                model: executionSource(model.code, originalCode),
+                instance: instance.graph
+            }))
+            model.instance = { ...instance, document }
+        } catch (error) {
+            console.warn('Shared instance could not be enriched', instanceId, error)
+            model.instanceError = 'This shared instance is unavailable in the current format.'
+        }
+    }
     model.from_private = false // so as to load the secrets from original on execute
     model.model_id = model._id // this is necessary because publish is for the linkId
     return model

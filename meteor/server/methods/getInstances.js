@@ -1,6 +1,6 @@
 import { postApi } from '../lib/api'
-import { extractSecrets,
-    containsValidSecret } from '../../lib/editor/text'
+import { containsValidSecret,
+    executionSource } from '../../lib/editor/text'
 
 Meteor.methods({
     /**
@@ -18,11 +18,12 @@ Meteor.methods({
       */
     async getInstances(code, commandIndex, fromPrivate, currentModelId) {
         // if no secrets, try to extract from original
-        let code_with_secrets = code
+        let originalCode
         if (currentModelId && !containsValidSecret(code) && !fromPrivate) {
             const o = (await Model.findOneAsync(currentModelId)).original
-            code_with_secrets = code + extractSecrets((await Model.findOneAsync(o)).code).secret
+            originalCode = (await Model.findOneAsync(o)).code
         }
+        const code_with_secrets = executionSource(code, originalCode)
 
         // save executed model to database
         const new_model = {

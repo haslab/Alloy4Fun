@@ -46,28 +46,28 @@
         </dl>
         <dl>
         {{#each cmd in getScalars}}
-        <dt>{{cmd.name}} <i class="fa fa-info-circle" aria-hidden="true" data-toggle="tooltip" title={{cmd.desc}}></i></dt><dd>{{round cmd.value}}</dd>
+        <dt>{{cmd.name}} <span data-toggle="tooltip" title={{cmd.desc}}>{{{icon "info-circle"}}}</span></dt><dd>{{round cmd.value}}</dd>
         {{/each}}
         </dl> 
     </div>
         <div class="group">
 
         {{#each cmd in getBars}}
-        <h3>{{cmd.name}} <i class="fa fa-info-circle" aria-hidden="true" data-toggle="tooltip" title={{cmd.desc}}></i></h3>
+        <h3>{{cmd.name}} <span data-toggle="tooltip" title={{cmd.desc}}>{{{icon "info-circle"}}}</span></h3>
 
         <canvas id = {{cmd.name}} ></canvas>
         {{/each}}
 
         {{#each cmd in getClassified}}
 
-        <h3>{{cmd.name}} <i class="fa fa-info-circle" aria-hidden="true" data-toggle="tooltip" title={{cmd.desc}}></i></h3>
+        <h3>{{cmd.name}} <span data-toggle="tooltip" title={{cmd.desc}}>{{{icon "info-circle"}}}</span></h3>
 
         <canvas id={{cmd.name}} ></canvas>
         {{/each}}
 
         {{#each cmd in getChallenges}}
 
-        <h3>{{cmd.name}} <i class="fa fa-info-circle" aria-hidden="true" data-toggle="tooltip" title={{cmd.desc}}></i></h3>
+        <h3>{{cmd.name}} <span data-toggle="tooltip" title={{cmd.desc}}>{{{icon "info-circle"}}}</span></h3>
 
         <ul id="{{cmd.name}}">
         {{#each cmd2 in cmd.challenges}}
@@ -82,7 +82,7 @@
 </div>
         <div class="group">
 
-        <h3>Submission graph <i class="fa fa-info-circle" aria-hidden="true" data-toggle="tooltip" title="Each node represents a set of syntatically equivalent submissions to a challenge, and weighted edges the number of subsequent submissions. A sequence of submissions is a sequence of syntatically correct entries for the same challenge (other entries are removed and the session shortcircuited)."></i></h3>
+        <h3>Submission graph <span data-toggle="tooltip" title="Each node represents a set of syntatically equivalent submissions to a challenge, and weighted edges the number of subsequent submissions. A sequence of submissions is a sequence of syntatically correct entries for the same challenge (other entries are removed and the session shortcircuited).">{{{icon "info-circle"}}}</span></h3>
         <ul>
         {{# each x in graphItems}}
         <li id="graph{{x.challenge}}" class="{{gselected x.challenge}} grselect">{{x.challenge}}</li>

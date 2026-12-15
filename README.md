@@ -2,68 +2,81 @@
 
 Web application for editing, sharing and interpreting [Alloy](http://alloytools.org/) models in your browser, in real time.
 
-<a href="https://travis-ci.org/haslab/Alloy4Fun"><img align="right" alt="Build Status" src="https://travis-ci.org/haslab/Alloy4Fun.svg?branch=master"/></a>
-
 Alloy4Fun is live at http://alloy4fun.inesctec.pt, and you can get started with these [examples](https://github.com/haslab/Alloy4Fun/wiki/Examples).
 
 **ABOUT:** Alloy4Fun is being developed using:
  * [Meteor](https://www.meteor.com/) framework which is a full-stack JavaScript platform for developing modern web and mobile applications.
- * [Docker](https://www.docker.com/) is used to ensure a simple and ubiquitous development environment.
- * [Travis CI](https://travis-ci.org/) is used for continuous integration through the [.travis.yml](.travis.yml) file.
+ * [Quarkus](https://quarkus.io/) hosts the generic Alloy Web API and A4F's statistics service.
+ * The [Alloy visualizer](https://github.com/haslab/alloy-a4f-visualizer) displays instances and traces, and the [CodeMirror language package](https://github.com/nmacedo/alloy-codemirror-highlighting) provides editor syntax highlighting and indentation.
+
+Use the sun/moon button in the page header to switch the editor and instance
+visualizer between light and dark. The preference is saved in your browser and
+does not change the theme stored with a shared model.
 
 # Contributing and Development Guidelines
-**Releasing to production** (no Docker; cron-started Mongo + Java API + Meteor bundle): see [deploy/README.md](deploy/README.md).
-
 You can contribute by looking at the [issues](issues/) section.
 
-**INFO:** The application contains three main services/containers:
- 1. `api` - where a Java web service is used to interact with the [alloytools API](http://alloytools.org)
- 1. `mongo` - the instance of [mongodb](https://www.mongodb.com/) that has data persistance outside docker
- 1. `meteor` - the webapp that interacts with the other services
+The runtime consists of four processes:
 
-**SETUP:** To start the application in your development environment:
-1. Install docker, npm, ...
-1. clone the repo
-1. `cp .env.example .env` and edit it if necessary
-1. `docker-compose up` (pass `-d` for detached mode)
+| Process | Development port | Responsibility |
+|---|---|---|
+| Meteor | 3000 | Web application and persistence |
+| MongoDB | 3001 | Local database, normally started by Meteor |
+| Alloy Web API | 4001 | Validation, solving sessions, enumeration, projection |
+| A4F Stats API | 4002 | A4F-specific statistics, reading the same database |
 
+## Local development
 
-**READY:** You can now:
- * visit the application at [localhost:3010](http://localhost:3010)
- * access the database with a mongo client such as [Robo3T](https://robomongo.org/) at [localhost:27017](mongodb://localhost/27017)
- * use the webservice available at [localhost:8081](http://localhost:8081)
+The app is pinned to **Meteor 3.5.4** in [`.meteor/release`](meteor/.meteor/release)
+and uses Meteor's bundled Node 24. Install the Meteor CLI and Java 17, then
+install application dependencies:
 
+```sh
+cd meteor
+meteor npm install
+meteor run --settings settings.json --port 3000
+```
 
-## Meteor Development with real-time updates
-Since the meteor instance running inside docker is static and has to be built everytime a change is made (`docker-compose build meteor`), it is not very good for development. 
+This starts the application at <http://localhost:3000> and normally starts its
+local MongoDB on port 3001. Do not set `MONGO_URL` unless intentionally using an
+external database. The `npm start` convenience script instead selects an
+external MongoDB on port 27017; it does not use Meteor's local database.
 
-To have real-time updates while you develop meteor you can run it on your computer (after `cd meteor`) with `npm start`.
-
-The app uses **Meteor 3.5.4** (Node 24). Install the [Meteor CLI](https://docs.meteor.com/install) and run `meteor npm install` once. To run it without Docker use `meteor run --settings settings.json --port 3000` (not port 80, as Meteor's Mongo needs port+1). The Alloy Web API and A4F Stats API run as separate Java 17 Quarkus services on ports 4001 and 4002; see [deployment instructions](deploy/README.md).
-
-`e2e/` contains a regression harness (a DDP baseline and browser tests) that should pass before any deployment, see [e2e/README.md](e2e/README.md).
-
+Start the [Alloy API](https://github.com/haslab/alloy-a4f-api) and
+[statistics service](api-quarkus/README.md) in separate terminals. The
+[`settings.json`](meteor/settings.json) points to ports 4001 and 4002 and
+supplies `env.MAX_INSTANCES`; pass it when launching Meteor.
 
 ## APIs
-The generic Alloy Web API is maintained as a separate project; the A4F-specific
-`/getStats` service remains in `api-quarkus/`. See each project's README and
-the [deployment instructions](deploy/README.md) for building and running them.
+
+The [Alloy API](https://github.com/haslab/alloy-a4f-api) handles solving and
+instance enumeration. The [A4F statistics service](api-quarkus/README.md)
+provides `/getStats`.
 
 ## Database
-The database is saved to a volume in `data/db/` and backups can be made by copying this folder elsewhere. 
-
-## Meteor
-Meteor will run locally on port **3000** and on port **3010** in docker so that there is no interference between both instances.
+With Meteor-managed local MongoDB, development data is stored under
+`meteor/.meteor/local/db/`. External/staging/production databases use their own
+configured data directories.
 
 # Testing
-Unit tests are enabled on both client and server code, with the appropriate chromedriver packages needed for integration and acceptance tests. 
+Unit tests run on both client and server using Meteor Mocha. The client runner
+uses Playwright's Chromium.
 
-To run the (server-side) unit tests do `TEST_CLIENT=0 npm test` inside `meteor`.
+From `meteor/`, install the locked dependencies and browser, then run the tests
+on a separate port so an existing development server can remain running:
 
-## Linter
-Linter is also installed and configured but not included in the CI pipeline, to run the linter you can do `npm run lint` inside the `meteor` folder. To run linter without the `--fix` option do `eslint .`.
+```sh
+meteor npm ci
+meteor npx playwright install chromium
+meteor npm test -- --port 3050 --settings settings.json
+```
 
-To include the linter in the CI pipeline (first make sure all linter errors are fixed) and then add the following to the [package.json](meteor/package.json) `scripts`: `"pretest": "npm run lint --silent"`
+For server-only diagnostics, prefix the test command with `TEST_CLIENT=0`.
+This skips client coverage.
+
+## Attribution
+
+The application bundles [Font Awesome icons](LICENSES/FontAwesome-NOTICE.md).
 
 # Datasets
   * [Data](https://github.com/haslab/Alloy4Fun/wiki/EM-19-10) from the 19/29 formal methods course at Universidade do Minho (as reported in the ABZ'20 submission).

@@ -40,10 +40,12 @@ export function updateGraph(instance, skipLayout, replaceDocument = false) {
 export function initGraphViewer(element, options = {}) {
     const container = document.getElementById(element)
     container.parentElement.parentElement.removeAttribute('hidden')
+    const appearance = Session.get('visualizer-appearance') || 'dark'
 
     if (mountedVisualizer) mountedVisualizer.destroy()
 
     mountedVisualizer = createVisualizer(container, {
+        appearance,
         preferences: options.preferences || Session.get('visualizer-preferences'),
         onPreferencesChange(value) {
             Session.set('visualizer-preferences', value)
@@ -53,12 +55,13 @@ export function initGraphViewer(element, options = {}) {
     })
 }
 
-export function visualizerPreferences() {
-    return mountedVisualizer ? mountedVisualizer.preferences() : undefined
+export function setVisualizerAppearance(appearance) {
+    Session.set('visualizer-appearance', appearance)
+    if (mountedVisualizer) mountedVisualizer.setAppearance(appearance)
 }
 
-export function visualizerIsEmpty() {
-    return !mountedVisualizer || mountedVisualizer.isEmpty()
+export function visualizerPreferences() {
+    return mountedVisualizer ? mountedVisualizer.preferences() : undefined
 }
 
 export function shareInstanceDocument() {

@@ -1,6 +1,6 @@
 import { postApi } from '../lib/api'
-import { extractSecrets,
-    containsValidSecret } from '../../lib/editor/text'
+import { containsValidSecret,
+    executionSource } from '../../lib/editor/text'
 
 Meteor.methods({
     /**
@@ -17,11 +17,12 @@ Meteor.methods({
     async nextInstances(code, commandIndex, currentModelId) {
         // must send model in case session has expired and must be restarted
         // if no secrets, try to extract from original
-        let code_with_secrets = code
+        let originalCode
         if (currentModelId && !containsValidSecret(code)) {
             const o = (await Model.findOneAsync(currentModelId)).original
-            code_with_secrets = code + extractSecrets((await Model.findOneAsync(o)).code).secret
+            originalCode = (await Model.findOneAsync(o)).code
         }
+        const code_with_secrets = executionSource(code, originalCode)
 
         // call webservice to get instances
         const content = JSON.parse(await postApi('/getInstances', {

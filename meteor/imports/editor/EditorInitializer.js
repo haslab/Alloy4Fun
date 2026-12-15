@@ -1,16 +1,12 @@
-import { EditorState } from '@codemirror/state'
-import { oneDark,     oneDarkTheme,
-    oneDarkHighlightStyle } from '@codemirror/theme-one-dark'
+import { Compartment, EditorState } from '@codemirror/state'
+import { materialDark, materialLight } from '@uiw/codemirror-theme-material'
 import {
     closeBrackets,
     closeBracketsKeymap
 } from '@codemirror/autocomplete'
 import {
     bracketMatching,
-    defaultHighlightStyle,
-    HighlightStyle,
-    indentOnInput,
-    syntaxHighlighting
+    indentOnInput
 } from '@codemirror/language'
 import {
     defaultKeymap,
@@ -28,7 +24,6 @@ import {
     lineNumbers,
     placeholder
 } from '@codemirror/view'
-import { tags } from '@lezer/highlight'
 
 import { alloyLanguageExtensions } from '/imports/editor/AlloyEditorMode'
 import { editorFeedbackExtensions } from '/imports/editor/EditorFeedback'
@@ -42,25 +37,6 @@ import { modelChanged } from '../../client/lib/editor/state'
 export { initializeAlloyEditor }
 
 /**
- * A Twilight-inspired CodeMirror 6 theme. The old CodeMirror 5 theme CSS
- * cannot style CodeMirror 6, so the editor theme is defined with CM6 APIs.
- */
-const alloyHighlightStyle = HighlightStyle.define([
-    { tag: tags.keyword, color: '#f9ee98' },
-    { tag: tags.operator, color: '#cda869' },
-    { tag: tags.punctuation, color: '#e9e9e9' },
-    { tag: tags.comment, color: '#777777', fontStyle: 'italic' },
-    { tag: tags.docComment, color: '#777777', fontStyle: 'italic'  },
-    { tag: tags.string, color: '#8f9d6a' },
-    { tag: tags.number, color: '#cf6a4c' },
-    { tag: tags.constant(tags.variableName), color: '#cf6a4c' },
-    { tag: tags.typeName, color: '#9b703f' },
-    { tag: tags.function(tags.variableName), color: '#9b859d' },
-    { tag: tags.variableName, color: '#e9e9e9' },
-    { tag: tags.atom, color: '#cf6a4c' }
-])
-
-/**
  * Initialize the Alloy editor.
  *
  * The returned object exposes the common CodeMirror 5 methods used by this
@@ -71,7 +47,7 @@ const alloyHighlightStyle = HighlightStyle.define([
  * synchronized so existing form submission and textarea-based code continue
  * to receive the current model text.
  */
-function initializeAlloyEditor(htmlElement) {
+function initializeAlloyEditor(htmlElement, options = {}) {
     const initialValue = htmlElement.value || htmlElement.textContent || ''
     const host = document.createElement('div')
     host.className = 'alloy-codemirror6'
@@ -80,6 +56,12 @@ function initializeAlloyEditor(htmlElement) {
 
     let editor
     const changeHandlers = new Set()
+    const readOnlyConfiguration = new Compartment()
+    const appearanceConfiguration = new Compartment()
+    const appearanceExtensions = appearance => [
+        appearance === 'light' ? materialLight : materialDark,
+        EditorView.editorAttributes.of({ 'data-editor-appearance': appearance })
+    ]
 
     const updateListener = EditorView.updateListener.of(update => {
         if (!update.docChanged) return
@@ -116,9 +98,14 @@ function initializeAlloyEditor(htmlElement) {
     const state = EditorState.create({
         doc: initialValue,
         extensions: [
+            readOnlyConfiguration.of([
+                EditorState.readOnly.of(false),
+                EditorView.editable.of(true)
+            ]),
             ...alloyLanguageExtensions,
-            oneDarkTheme,
-            syntaxHighlighting(oneDarkHighlightStyle),
+            appearanceConfiguration.of(appearanceExtensions(
+                options.appearance === 'light' ? 'light' : 'dark'
+            )),
             ...editorFeedbackExtensions,
             lineNumbers(),
             highlightActiveLineGutter(),
@@ -149,6 +136,13 @@ function initializeAlloyEditor(htmlElement) {
     editor = {
         view,
 
+        setAppearance(appearance) {
+            if (appearance !== 'dark' && appearance !== 'light') return
+            view.dispatch({
+                effects: appearanceConfiguration.reconfigure(appearanceExtensions(appearance))
+            })
+        },
+
         getValue() {
             return view.state.doc.toString()
         },
@@ -162,6 +156,19 @@ function initializeAlloyEditor(htmlElement) {
                     insert: String(value)
                 }
             })
+        },
+
+        // Preserve the CodeMirror 5 call used when a challenge ends or times out.
+        setOption(name, value) {
+            if (name === 'readOnly') {
+                const readOnly = Boolean(value)
+                view.dispatch({
+                    effects: readOnlyConfiguration.reconfigure([
+                        EditorState.readOnly.of(readOnly),
+                        EditorView.editable.of(!readOnly)
+                    ])
+                })
+            }
         },
 
         on(eventName, handler) {

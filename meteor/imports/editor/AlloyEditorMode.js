@@ -1,10 +1,8 @@
 /**
- * CodeMirror 6 language and Alloy4Fun-specific secret paragraph highlighting.
- *
- * alloy.js is generated from the canonical TextMate grammar. Do not edit it
- * manually; regenerate it in the alloy-syntax-highlighting project.
+ * CodeMirror 6 Alloy language and Alloy4Fun-specific secret paragraph
+ * highlighting.
  */
-import { alloy } from './alloy.js'
+import { alloy } from 'alloy-codemirror'
 import { secretTag } from '../../lib/editor/text'
 import { Decoration, ViewPlugin } from '@codemirror/view'
 

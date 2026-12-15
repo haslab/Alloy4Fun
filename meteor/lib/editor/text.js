@@ -7,7 +7,8 @@ export { containsValidSecret,
     getCommandsFromCode,
     secretTag,
     paragraphKeywords,
-    extractSecrets }
+    extractSecrets,
+    executionSource }
 
 /** The secret tag used in Alloy code. */
 secretTag = '//SECRET'
@@ -24,6 +25,16 @@ paragraphKeywords = 'sig|fact|assert|check|fun|pred|run'
   */
 function containsValidSecret(code) {
     return (extractSecrets(code).secret != '')
+}
+
+/** Reconstruct the source submitted to Alloy when a derived model inherits
+  * secret paragraphs from its original model. Callers must omit originalCode
+  * for a private-link execution, which does not inherit those paragraphs.
+  */
+function executionSource(code, originalCode) {
+    return originalCode && !containsValidSecret(code)
+        ? code + extractSecrets(originalCode).secret
+        : code
 }
 
 /**

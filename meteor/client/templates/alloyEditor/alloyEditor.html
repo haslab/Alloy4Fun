@@ -4,8 +4,15 @@
         <div class="row">
             <!-- page head -->
             <div id="headTitle" class="col-xs-12">
-                <h1 class="page-header">Alloy4Fun
-                </h1>
+                <div class="page-header editor-page-header">
+                    <h1>Alloy4Fun</h1>
+                    <div class="editor-view-controls">
+                        <button id="editor-appearance" type="button"
+                            aria-label="Switch to light mode" title="Switch to light mode">
+                            {{{icon "sun"}}}
+                        </button>
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -40,13 +47,13 @@
                         <div id="exec" class="col-lg-12 col-md-3 col-xs-3">
                             <button class="cbutton cbutton--effect-boris" {{execEnabled}}>
                                  <div class="col-xs-12">
-                                 <span class="fa-stack">
-                                    <i class="cbutton__icon fas fa-play fa-stack-2x"></i>
+                                 <span class="a4f-icon-stack">
+                                    {{{icon "play" true}}}
                                     {{#if inheritsSecrets}}
-                                    <i id="hidden_icon" title="Model may have secrets" class="fas fa-eye-slash fa-stack-1x fa-inverse" style="position:absolute;text-align:left;margin-left:10px"></i>
+                                    <span id="hidden_icon" title="Model may have secrets" class="a4f-icon-overlay a4f-icon-overlay-secrets">{{{icon "eye-slash"}}}</span>
                                     {{/if}}
                                     {{#if isRunning}}
-                                    <i id="running_icon" title="Command executing" class="fas fa-thin fa-spinner fa-spin fa-stack-1x" style="color:white;"></i>
+                                    <span id="running_icon" title="Command executing" class="a4f-icon-overlay a4f-icon-spinning">{{{icon "spinner"}}}</span>
                                     {{/if}}
                                 </span>
                                 </div>
@@ -57,8 +64,8 @@
                         <div id="skip" class="col-lg-12 col-md-3 col-xs-3">
                             <button class="cbutton cbutton--effect-boris" {{nextEnabled}}>
                                  <div class="col-xs-12">
-                                 <span class="fa-stack">
-                                    <i class="cbutton__icon fas {{nextShape}} fa-stack-2x"></i>
+                                 <span class="a4f-icon-stack">
+                                    {{{icon nextShape true}}}
                                 </span>
                                 </div>
                                 <span class="cbutton__text">Next</span><i class="legend">Next Challenge</i>
@@ -69,21 +76,21 @@
                         <div id="genUrl" class="col-lg-12 col-md-3 col-xs-3 text-center permalink">
                             <button id="genurlbtn" class="cbutton cbutton--effect-boris" {{shareModelEnabled}}>
                                 <div class="col-xs-12">
-                                    <i class="cbutton__icon fas fa-link fa-2x"></i></div>
+                                    {{{icon "link" true}}}</div>
                                 <span class="cbutton__text">Share model</span><i class="legend">Share model</i>
                             </button>
                         </div>
                         <div id="statistics" class="col-lg-12 col-md-3 col-xs-3">
                             <button class="cbutton cbutton--effect-boris" {{downloadTreeEnabled}}>
                                 <div class="col-xs-12">
-                                    <i class="cbutton__icon fas fa-chart-bar fa-2x"></i></div>
+                                    {{{icon "chart-bar" true}}}</div>
                                 <span class="cbutton__text">Statistics</span><i class="legend">Statistics</i>
                             </button>
                         </div>
                         <div id="downloadTree" class="col-lg-12 col-md-3 col-xs-3">
                             <button class="cbutton cbutton--effect-boris" {{downloadTreeEnabled}}>
                                 <div class="col-xs-12">
-                                    <i class="cbutton__icon fas fa-download fa-2x"></i></div>
+                                    {{{icon "download" true}}}</div>
                                 <span class="cbutton__text">Derivations</span><i class="legend">Derivations</i>
                             </button>
                         </div>
@@ -103,7 +110,7 @@
                             <p></p>
                             <div class="col-xs-12">
                                 <button class="clipboardbutton cbutton cbutton--effect-boris" data-clipboard-text={{publicModelURL}}>
-                                    <i class="far fa-clipboard"></i>
+                                    {{{icon "clipboard"}}}
                                     <i class="legend">Copy to clipboard</i>
                                 </button>
                             </div>
@@ -117,7 +124,7 @@
                             <p></p>
                             <div class="col-xs-12">
                                 <button class="clipboardbutton cbutton cbutton--effect-boris" data-clipboard-text={{privateModelURL}}>
-                                    <i class="far fa-clipboard"></i>
+                                    {{{icon "clipboard"}}}
                                     <i class="legend">Copy to clipboard</i>
                                 </button>
                             </div>
@@ -142,7 +149,6 @@
                 <!-- Instance Viewer -->
                 <div class="col-lg-8 col-lg-offset-0 col-xs-10 col-xs-offset-1" {{showInstance}}>
                     <div id="instanceViewer" class="instanceViewer col-xs-12">
-                        <div class="empty-instance {{isEmptyInstance}}">EMPTY INSTANCE</div>
                         <div id="instance"></div>
                     </div>
                 </div>
@@ -152,7 +158,7 @@
                 <div id="prev" class="col-lg-4 col-md-4 col-xs-4 col-lg-offset-0  col-md-offset-2 col-xs-offset-2">
                     <button class="cbutton cbutton--effect-boris" {{prevInstEnabled}}>
                         <div class="col-xs-12">
-                            <i class="cbutton__icon fas fa-step-backward fa-2x"></i></div>
+                            {{{icon "step-backward" true}}}</div>
                         <span class="cbutton__text">Backward</span><i class="legend">Previous instance</i>
                     </button>
                 </div>
@@ -160,7 +166,7 @@
                 <div id="next" class="col-lg-4 col-md-4 col-xs-4 col-lg-offset-0 col-md-offset-0 col-xs-offset-0">
                     <button class="cbutton cbutton--effect-boris" {{nextInstEnabled}}>
                         <div class="col-xs-12">
-                            <i class="cbutton__icon fas fa-step-forward fa-2x"></i></div>
+                            {{{icon "step-forward" true}}}</div>
                         <span class="cbutton__text">Forward</span><i class="legend">Next instance</i>
                     </button>
                 </div>
@@ -170,7 +176,7 @@
                     <div id="genInstanceUrl" class="text-center permalink">
                         <button id="geninstanceurlbtn" class="cbutton cbutton--effect-boris" {{shareInstEnabled}}>
                             <div class="col-xs-12">
-                                <i class="cbutton__icon fas fa-link fa-2x"></i>
+                                {{{icon "link" true}}}
                             </div>
                             <span class="cbutton__text">GenInstanceUrl</span><i class="legend">Share instance</i>
                         </button>
@@ -188,7 +194,7 @@
                             <p></p>
                             <div class="col-xs-12">
                                 <button class="clipboardbutton cbutton cbutton--effect-boris" data-clipboard-text={{instanceURL}}>
-                                    <i class="far fa-clipboard"></i>
+                                    {{{icon "clipboard"}}}
                                     <i class="legend">Copy to clipboard</i>
                                 </button>
                             </div>

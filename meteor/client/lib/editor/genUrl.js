@@ -27,14 +27,17 @@ export function shareModel() {
 }
 
 /**
- * Store and share the current instance and generate the sharing URL. The
- * respective model is already stored due to the execution.
+ * Store and share the current instance or complete trace and generate the sharing URL. The
+ * respective model is already stored due to the execution; its theme is
+ * updated with the current settings and positions before sharing.
  */
 export function shareInstance() {
     const document = shareInstanceDocument()
     if (!document) return displayError('There is no instance to share', '')
     captureVisualizerPositions()
-    Meteor.call('storeInstance', Session.get('last_id'), getCommandIndex(), document, handleShareInstance)
+    const themeData = currentThemeData()
+    Session.set('visualizer-preferences', themeData)
+    Meteor.call('storeInstance', Session.get('last_id'), getCommandIndex(), document, themeData, handleShareInstance)
 }
 
 /**

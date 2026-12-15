@@ -4,12 +4,21 @@ import {
     containsValidSecret,
     getCommandsFromCode,
     secretTag,
-    extractSecrets
+    extractSecrets,
+    executionSource
 } from "./text"
 /**
  * Default meteor tests for programming principles to be forced
  */
 describe("editor text util functions", function() {
+    it("reconstructs the execution source of a derived model", function() {
+        const code = "sig A {}\ncheck Hidden"
+        const original = "sig A {}\n//SECRET\nassert Hidden { some A }\n"
+        assert.equal(executionSource(code, original), code + extractSecrets(original).secret)
+        assert.equal(executionSource(code), code)
+        assert.equal(executionSource(code, "sig B {}"), code)
+        assert.equal(executionSource(code + "\n//SECRET\nsig B {}", original), code + "\n//SECRET\nsig B {}")
+    });
     it("identifies invalid secrets", function() {
         chai.assert.isFalse(containsValidSecret("/*\n//SECRET\n*/\nsig a {}"))
         chai.assert.isFalse(containsValidSecret("something"))
