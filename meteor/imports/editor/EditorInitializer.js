@@ -1,5 +1,6 @@
 import { Compartment, EditorState } from '@codemirror/state'
-import { materialDark, materialLight } from '@uiw/codemirror-theme-material'
+import { gruvboxDarkInit, gruvboxLightInit } from '@uiw/codemirror-theme-gruvbox-dark'
+import { tags } from '@lezer/highlight'
 import {
     closeBrackets,
     closeBracketsKeymap
@@ -36,6 +37,35 @@ import { modelChanged } from '../../client/lib/editor/state'
 
 export { initializeAlloyEditor }
 
+function alloyHighlightStyles({ operator, modifier, builtin, literal, comment }) {
+    return [
+        { tag: [tags.variableName, tags.punctuation], color: 'var(--a4f-text)' },
+        { tag: [tags.operator, tags.operatorKeyword], color: operator },
+        { tag: tags.modifier, color: modifier },
+        {
+            tag: [tags.typeName, tags.atom, tags.constant(tags.variableName)],
+            color: builtin
+        },
+        { tag: [tags.number, tags.string], color: literal },
+        { tag: tags.comment, color: comment }
+    ]
+}
+
+const gruvboxDark = gruvboxDarkInit({
+    settings: { foreground: 'var(--a4f-text)' },
+    styles: alloyHighlightStyles({
+        operator: '#8ec07c', modifier: '#83a598', builtin: '#fabd2f',
+        literal: '#d3869b', comment: '#a89984'
+    })
+})
+const gruvboxLight = gruvboxLightInit({
+    settings: { foreground: 'var(--a4f-text)' },
+    styles: alloyHighlightStyles({
+        operator: '#427b58', modifier: '#076678', builtin: '#8a5708',
+        literal: '#8f3f71', comment: '#75695c'
+    })
+})
+
 /**
  * Initialize the Alloy editor.
  *
@@ -49,6 +79,7 @@ export { initializeAlloyEditor }
  */
 function initializeAlloyEditor(htmlElement, options = {}) {
     const initialValue = htmlElement.value || htmlElement.textContent || ''
+    Session.set('empty-model', initialValue.trim() === '')
     const host = document.createElement('div')
     host.className = 'alloy-codemirror6'
     htmlElement.insertAdjacentElement('afterend', host)
@@ -58,10 +89,19 @@ function initializeAlloyEditor(htmlElement, options = {}) {
     const changeHandlers = new Set()
     const readOnlyConfiguration = new Compartment()
     const appearanceConfiguration = new Compartment()
-    const appearanceExtensions = appearance => [
-        appearance === 'light' ? materialLight : materialDark,
-        EditorView.editorAttributes.of({ 'data-editor-appearance': appearance })
-    ]
+    const appearanceExtensions = appearance => {
+        // Match the packaged canvas even when an older visualizer has no surface tokens.
+        const fallback = appearance === 'dark' ? '#111827' : '#fff'
+        const backgroundColor = `var(--alloy-visualizer-surface-${appearance}, ${fallback})`
+        return [
+            appearance === 'light' ? gruvboxLight : gruvboxDark,
+            EditorView.theme({
+                '&[data-editor-appearance]': { backgroundColor },
+                '&[data-editor-appearance] .cm-gutters': { backgroundColor }
+            }),
+            EditorView.editorAttributes.of({ 'data-editor-appearance': appearance })
+        ]
+    }
 
     const updateListener = EditorView.updateListener.of(update => {
         if (!update.docChanged) return

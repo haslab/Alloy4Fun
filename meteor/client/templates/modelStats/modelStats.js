@@ -7,6 +7,7 @@ import { createTree } from '../../lib/editor/downloadTree'
 import { copyToClipboard } from '../../lib/editor/clipboard'
 import { markEditorInfo } from '../../lib/editor/feedback'
 import { Model } from '../../../lib/collections/model'
+import { currentAppearance } from '../../../imports/ui/appearance'
 
 Template.treeNodeTemplate.helpers({
 
@@ -153,6 +154,16 @@ function getColor(label) {
     return '#C7DAEB'
 }
 
+function chartColors() {
+    const palette = getComputedStyle(document.documentElement)
+    return {
+        color: palette.getPropertyValue('--a4f-text').trim(),
+        borderColor: palette.getPropertyValue('--a4f-border').trim()
+    }
+}
+
+let derivationNetwork
+
 function drawGraph() {
     var gs = Router.current()?.data()?.stats?.graphs || []
     if (gs.length === 0) return
@@ -176,6 +187,7 @@ function drawGraph() {
          ERROR: {color:{background:getColor("ERROR")}}
         },
        nodes: {
+         font: { color: chartColors().color },
          shape: "dot",
          scaling: {
            customScalingFunction: function (min, max, total, value) {
@@ -195,7 +207,8 @@ function drawGraph() {
             arrows: { to: { enabled: true }, },
            },    
     };
-    var network = new vis.Network(container, data, options);   
+    derivationNetwork?.destroy()
+    derivationNetwork = new vis.Network(container, data, options)
 }
 
 function drawCharts(c) {
@@ -240,6 +253,7 @@ Template.graphNodeTemplate.onRendered(() => {
 
 function options() {
     return {
+            ...chartColors(),
             tooltips: {
               enabled: true,
               mode: 'single',
@@ -265,7 +279,12 @@ function options() {
            }
 }
 
-Template.modelStats.onRendered(() => {
+Template.graphNodeTemplate.onDestroyed(() => {
+    derivationNetwork?.destroy()
+    derivationNetwork = undefined
+})
+
+Template.modelStats.onRendered(function () {
 
     if (Router.current()?.data()?.stats?.error) return
 
@@ -287,6 +306,7 @@ Template.modelStats.onRendered(() => {
               datasets: 
                 [ {backgroundColor: getColor(""), data: bs[c].values, maxBarThickness: 100 } ]},
            options: {
+              ...chartColors(),
               responsive: true,
               plugins: { legend: {
                  display: false
@@ -340,5 +360,17 @@ Template.modelStats.onRendered(() => {
         drawCharts(c)
 
     createTree()
+
+    this.autorun(() => {
+        currentAppearance()
+        const colors = chartColors()
+        for (const canvas of this.findAll('canvas')) {
+            const chart = Chart.getChart(canvas)
+            if (!chart) continue
+            Object.assign(chart.options, colors)
+            chart.update('none')
+        }
+        derivationNetwork?.setOptions({ nodes: { font: { color: colors.color } } })
+    })
 })
 

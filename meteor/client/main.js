@@ -1,7 +1,4 @@
-import { Meteor } from 'meteor/meteor'
 import '../imports/ui/icons'
+import { initializeAppearance } from '../imports/ui/appearance'
 
-Meteor.startup(() => {
-    // code to run on client at startup
-
-})
+initializeAppearance()

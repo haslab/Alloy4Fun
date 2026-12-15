@@ -1,3 +1,87 @@
+:root {
+    color-scheme: light;
+    --a4f-page: #f0f3f7;
+    --a4f-panel: #f8fafc;
+    --a4f-hover: #e2e8f0;
+    --a4f-text: #1e293b;
+    --a4f-muted: #526176;
+    --a4f-border: #b7c3d2;
+    --a4f-link: #245c9e;
+    --a4f-focus: #2563a6;
+    --a4f-action: #14733b;
+    --a4f-success-bg: #dcf4e3;
+    --a4f-success-text: #14532d;
+    --a4f-error-bg: #fbe2e6;
+    --a4f-error-text: #881337;
+    --a4f-warning-bg: #fff1ca;
+    --a4f-warning-text: #704300;
+    --a4f-info-bg: #deedfb;
+    --a4f-info-text: #183f67;
+}
+
+:root[data-appearance="dark"] {
+    color-scheme: dark;
+    --a4f-page: #15181e;
+    --a4f-panel: #252a34;
+    --a4f-hover: #343c4a;
+    --a4f-text: #e8edf5;
+    --a4f-muted: #aab8ca;
+    --a4f-border: #566275;
+    --a4f-link: #9ac8fc;
+    --a4f-focus: #a1ccff;
+    --a4f-action: #69d393;
+    --a4f-success-bg: #173a2b;
+    --a4f-success-text: #b2f3c7;
+    --a4f-error-bg: #482632;
+    --a4f-error-text: #ffc2d0;
+    --a4f-warning-bg: #493719;
+    --a4f-warning-text: #ffe09a;
+    --a4f-info-bg: #223b56;
+    --a4f-info-text: #c4e0ff;
+}
+
+body a { color: var(--a4f-link); }
+body a:hover, body a:focus { color: var(--a4f-link); }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--a4f-focus);
+    outline-offset: 2px;
+}
+
+/* Bootstrap panels and SweetAlert provide fixed light colors by default. */
+body .well,
+body .list-group-item,
+body .list-group-item.more,
+body a.list-group-item:hover,
+body a.list-group-item:focus,
+body .sweet-alert {
+    background-color: var(--a4f-panel);
+    border-color: var(--a4f-border);
+    color: var(--a4f-text);
+}
+body a.list-group-item:hover, body a.list-group-item:focus { background-color: var(--a4f-hover); }
+body .sweet-alert h2, body .sweet-alert p { color: var(--a4f-text); }
+body .sweet-alert .sa-icon.sa-success::before,
+body .sweet-alert .sa-icon.sa-success::after,
+body .sweet-alert .sa-icon.sa-success .sa-fix { background: var(--a4f-panel); }
+.page-header { border-color: var(--a4f-border); }
+
+.log-complete, body a.list-group-item-success {
+    background-color: var(--a4f-success-bg);
+    color: var(--a4f-success-text);
+}
+.log-error, .log-wrong, body .alert-danger, body a.list-group-item-danger {
+    background-color: var(--a4f-error-bg);
+    color: var(--a4f-error-text);
+}
+.log-warning, body a.list-group-item-warning {
+    background-color: var(--a4f-warning-bg);
+    color: var(--a4f-warning-text);
+}
+.log-info, body a.list-group-item-info {
+    background-color: var(--a4f-info-bg);
+    color: var(--a4f-info-text);
+}
+
 html {
     position: relative;
     min-height: 100%;
@@ -27,10 +111,15 @@ div.instanceViewer {
 }
 
 
+.share-links {
+    clear: both;
+    overflow-wrap: anywhere;
+}
+
 .urlinfo {
-    background-color: #009933;
+    background-color: var(--a4f-success-bg);
     font-weight: 900;
-    color: white;
+    color: var(--a4f-success-text);
     width: auto;
     padding: 5px;
 }
@@ -46,9 +135,10 @@ div.instanceViewer {
     display: flex;
 }
 
-body {
+html body {
     font-family: monospace !important;
-    background-color: ghostwhite;
+    background-color: var(--a4f-page);
+    color: var(--a4f-text);
     margin-bottom:60px;
 }
 
@@ -114,8 +204,17 @@ body {
     height: 100%;
 }
 
-.cbutton[disabled] {
-    color: #6D8A88 !important;
+/* These are host toolbar buttons, not controls mounted by the visualizer. */
+:is(#exec, #genUrl, #statistics, #downloadTree, #prev, #next, #genInstanceUrl) .cbutton {
+    color: var(--a4f-action);
+}
+
+:is(#exec, #genUrl, #statistics, #downloadTree, #prev, #next, #genInstanceUrl) .cbutton:disabled {
+    color: var(--a4f-muted);
+}
+
+:is(#exec, #genUrl, #statistics, #downloadTree, #prev, #next, #genInstanceUrl) .cbutton:focus-visible {
+    outline: 2px solid var(--a4f-focus);
 }
 
 .float-left {
@@ -141,9 +240,9 @@ body {
 
 .command-selection>select {
     text-align: center;
-    background: rgba(142, 140, 140, 0.88);
-    border-color: transparent;
-    color: #333;
+    background: var(--a4f-panel);
+    border: 1px solid var(--a4f-border);
+    color: var(--a4f-text);
 }
 
 #loading {
@@ -211,19 +310,19 @@ body {
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: #555;
+    color: var(--a4f-muted);
     cursor: pointer;
     font-size: 16px;
 }
 
 
 .editor-view-controls button:hover {
-    background: #e5e7eb;
-    color: #222;
+    background: var(--a4f-hover);
+    color: var(--a4f-text);
 }
 
 .editor-view-controls button:focus-visible {
-    outline: 2px solid #337ab7;
+    outline: 2px solid var(--a4f-focus);
     outline-offset: 2px;
 }
 
@@ -281,51 +380,15 @@ body {
     margin-top: 20px;
 }
 
-.log-complete {
-    background-color: #009933;
+.log-complete, .log-wrong, .log-warning, .log-error, .log-info {
     font-weight: 700;
-    color: white;
     width: auto;
     padding: 5px;
     text-align: center;
 }
 
-.log-wrong {
-    background-color: #990033;
-    font-weight: 700;
-    color: white;
-    width: auto;
-    padding: 5px;
-    text-align: center;
-}
-
-.log-warning {
-    background-color: #fdcf55;
-    font-weight: 700;
-    color: #333333;
-    width: auto;
-    padding: 5px;
+.log-warning, .log-error {
     white-space: pre-line;
-    text-align: center;
-}
-
-.log-error {
-    background-color: #990033;
-    font-weight: 700;
-    color: white;
-    width: auto;
-    padding: 5px;
-    white-space: pre-line;
-    text-align: center;
-}
-
-.log-info {
-    background-color: #93ccea;
-    font-weight: 700;
-    color: white;
-    width: auto;
-    padding: 5px;
-    text-align: center;
 }
 
 .btn-margins {
@@ -340,8 +403,8 @@ body {
 
 .info-container {
     margin: 20px;
-    border-bottom: 1px solid #eee;
-    border-top: 1px solid #eee;
+    border-bottom: 1px solid var(--a4f-border);
+    border-top: 1px solid var(--a4f-border);
     padding: 10px;
 }
 
@@ -365,8 +428,8 @@ input[type=checkbox] {
 }
 
 input[disabled] {
-    color: grey;
-    background-color: lightgray !important;
+    color: var(--a4f-muted);
+    background-color: var(--a4f-hover) !important;
 }
 
 #headTitle {
@@ -391,11 +454,11 @@ dl {
   padding-bottom: 30px;
 }
 
-ul li{
-  border: 1px solid #A9A9A9;
+.chselect, .grselect {
+  border: 1px solid var(--a4f-border);
   display: inline;
   padding: 5px;
-  background-color: #DCDCDC;
+  background-color: var(--a4f-panel);
 }
 
 ul {
@@ -432,12 +495,13 @@ ul {
 .graph {
   width: 100%;
   height: 600px;
-  border: 1px solid lightgray;
+  border: 1px solid var(--a4f-border);
+  background-color: var(--a4f-panel);
 }
 
-li.selected {
+.chselect.selected, .grselect.selected {
     font-weight: bold;
-    background-color: white;
+    background-color: var(--a4f-hover);
 }
 
 .group {

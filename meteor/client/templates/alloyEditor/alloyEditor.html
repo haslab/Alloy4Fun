@@ -6,12 +6,7 @@
             <div id="headTitle" class="col-xs-12">
                 <div class="page-header editor-page-header">
                     <h1>Alloy4Fun</h1>
-                    <div class="editor-view-controls">
-                        <button id="editor-appearance" type="button"
-                            aria-label="Switch to light mode" title="Switch to light mode">
-                            {{{icon "sun"}}}
-                        </button>
-                    </div>
+                    {{> appearanceSwitch}}
                 </div>
             </div>
 
@@ -96,43 +91,41 @@
                         </div>
                         {{/if}}
                     </div>
-                </div>
-
-                <!-- URL div -->
-                {{#if showModelLinks}}
-                <div id="url-permalink" class="col-lg-4 col-md-12 col-xs-12">
-                    <div class="text-center">
-                        <span>
-                            <p>public link</p>
-                            <div class="col-xs-12">
-                                <a href={{publicModelURL}} class="urlinfo">{{publicModelURL}}</a>
-                            </div>
-                            <p></p>
-                            <div class="col-xs-12">
-                                <button class="clipboardbutton cbutton cbutton--effect-boris" data-clipboard-text={{publicModelURL}}>
-                                    {{{icon "clipboard"}}}
-                                    <i class="legend">Copy to clipboard</i>
-                                </button>
-                            </div>
-                        </span>
-                        {{#if hasLocalSecrets}}
-                        <span>
-                            <p>private link</p>
+                    {{#if showModelLinks}}
+                    <div id="url-permalink" class="col-xs-12 share-links">
+                        <div class="text-center">
+                            <span>
+                                <p>public link</p>
                                 <div class="col-xs-12">
-                                    <a href={{privateModelURL}} class="urlinfo">{{privateModelURL}}</a>
+                                    <a href={{publicModelURL}} class="urlinfo">{{publicModelURL}}</a>
                                 </div>
-                            <p></p>
-                            <div class="col-xs-12">
-                                <button class="clipboardbutton cbutton cbutton--effect-boris" data-clipboard-text={{privateModelURL}}>
-                                    {{{icon "clipboard"}}}
-                                    <i class="legend">Copy to clipboard</i>
-                                </button>
-                            </div>
-                        </span>
-                        {{/if}}
+                                <p></p>
+                                <div class="col-xs-12">
+                                    <button class="clipboardbutton cbutton cbutton--effect-boris" data-clipboard-text={{publicModelURL}}>
+                                        {{{icon "clipboard"}}}
+                                        <i class="legend">Copy to clipboard</i>
+                                    </button>
+                                </div>
+                            </span>
+                            {{#if hasLocalSecrets}}
+                            <span>
+                                <p>private link</p>
+                                    <div class="col-xs-12">
+                                        <a href={{privateModelURL}} class="urlinfo">{{privateModelURL}}</a>
+                                    </div>
+                                <p></p>
+                                <div class="col-xs-12">
+                                    <button class="clipboardbutton cbutton cbutton--effect-boris" data-clipboard-text={{privateModelURL}}>
+                                        {{{icon "clipboard"}}}
+                                        <i class="legend">Copy to clipboard</i>
+                                    </button>
+                                </div>
+                            </span>
+                            {{/if}}
+                        </div>
                     </div>
+                    {{/if}}
                 </div>
-                {{/if}}
 
                 <div class="col-lg-6 col-xs-10 col-xs-offset-1" id="log">
                     {{#each logs}}
@@ -147,15 +140,15 @@
                 </div>
 
                 <!-- Instance Viewer -->
-                <div class="col-lg-8 col-lg-offset-0 col-xs-10 col-xs-offset-1" {{showInstance}}>
+                <div class="col-lg-8 col-md-12 col-xs-12" {{showInstance}}>
                     <div id="instanceViewer" class="instanceViewer col-xs-12">
                         <div id="instance"></div>
                     </div>
                 </div>
 
-                <div class="text-center" {{showInstance}}>
+                <div class="col-lg-4 col-xs-12 text-center" {{showInstance}}>
                 {{#if showShareButtons}}
-                <div id="prev" class="col-lg-4 col-md-4 col-xs-4 col-lg-offset-0  col-md-offset-2 col-xs-offset-2">
+                <div id="prev" class="col-lg-12 col-xs-4 col-lg-offset-0 col-xs-offset-2">
                     <button class="cbutton cbutton--effect-boris" {{prevInstEnabled}}>
                         <div class="col-xs-12">
                             {{{icon "step-backward" true}}}</div>
@@ -163,7 +156,7 @@
                     </button>
                 </div>
 
-                <div id="next" class="col-lg-4 col-md-4 col-xs-4 col-lg-offset-0 col-md-offset-0 col-xs-offset-0">
+                <div id="next" class="col-lg-12 col-xs-4">
                     <button class="cbutton cbutton--effect-boris" {{nextInstEnabled}}>
                         <div class="col-xs-12">
                             {{{icon "step-forward" true}}}</div>
@@ -172,7 +165,7 @@
                 </div>
 
                 <!-- Share Instance */ -->
-                <div class="col-lg-4 col-md-12 col-xs-12">
+                <div class="col-xs-12">
                     <div id="genInstanceUrl" class="text-center permalink">
                         <button id="geninstanceurlbtn" class="cbutton cbutton--effect-boris" {{shareInstEnabled}}>
                             <div class="col-xs-12">
@@ -184,7 +177,7 @@
                 </div>
                 {{/if}}
                 {{#if showInstanceLinks}}
-                <div id="url-instance-permalink" class="col-lg-4 col-md-12 col-xs-12">
+                <div id="url-instance-permalink" class="col-xs-12 share-links">
                     <div class="text-center">
                         <span>
                             <p>instance link</p>
@@ -213,43 +206,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="container">
-                    <div id="logos" class="text-center col-lg-10 col-md-12 col-xs-12 col-lg-offset-1 col-md-offset-0 col-xs-offset-0">
-                        <div class="col-lg-6 col-xs-6">                        
-                        <p class="text-left"><img src="https://github.githubassets.com/favicon.ico" style="height:16px;"/> <a target="_blank" href="https://github.com/haslab/Alloy4Fun">Alloy4Fun</a> developed by:</p>
-                        </div>
-                        <div class="col-lg-6 col-xs-6">                        
-                        <p class="text-left">Funded by:</p>
-                        </div>
-                        <div class="col-xs-6">                        
-                        <div class="col-lg-3 col-md-3 col-xs-3">
-                            <img class="img-responsive" src="/Logo_INESCTEC.png"/>
-                        </div>
-                        <div class="col-lg-3 col-md-3 col-xs-3">
-                            <img class="img-responsive" src="/Logo_UM.png"/>
-                        </div>
-                        <div class="col-lg-3 col-md-3 col-xs-3">
-                            <img class="img-responsive" src="/Logo_FEUP.png"/>
-                        </div>
-                        <div class="col-lg-3 col-md-3 col-xs-3">
-                        </div>
-                        </div>
-                        <div class="col-xs-6">                        
-                        <div class="col-lg-3 col-md-3 col-xs-3">
-                            <img class="img-responsive" src="/Logo_FCT.png"/>
-                        </div>
-                        <div class="col-lg-3 col-md-3 col-xs-3">
-                            <img class="img-responsive" src="/Logo_Compete2020.png"/>
-                        </div>
-                        <div class="col-lg-3 col-md-3 col-xs-3">
-                            <img class="img-responsive" src="/Logo_Portugal2020.png"/>
-                        </div>
-                        <div class="col-lg-3 col-md-3 col-xs-3">
-                            <img class="img-responsive" src="/Logo_UE.png"/>
-                        </div>
-                        </div>
-                    </div>
-                </div>
+                {{> footerLogos}}
             </footer>
         </div>
     </div>
