@@ -19,7 +19,7 @@ import static com.mongodb.client.model.Filters.eq;
 
 final class StatsManager {
     private static final Logger LOGGER = Logger.getLogger(StatsManager.class);
-    private static final int TIMEOUT_SECONDS = 600;
+    private static final int TIMEOUT_MINUTES = 10;
     private static final int MAXAGE = Integer.getInteger("alloy4fun.stats.maxage", 1000 * 60 * 60 * 24);
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(4);
     private static final ConcurrentMap<String, Future<ModelStats>> RUNNING = new ConcurrentHashMap<>();
@@ -34,7 +34,7 @@ final class StatsManager {
         Future<ModelStats> future = RUNNING.computeIfAbsent(modelId,
                 id -> EXECUTOR.submit(() -> calculate(id, catalog)));
         try {
-            ModelStats stats = future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            ModelStats stats = future.get(TIMEOUT_MINUTES, TimeUnit.MINUTES);
             LAST.put(modelId, LocalDateTime.now());
             return stats;
         } catch (ExecutionException error) {
