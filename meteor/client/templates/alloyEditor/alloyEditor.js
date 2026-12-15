@@ -317,7 +317,7 @@ Template.alloyEditor.onRendered(function () {
             if (modelLoaded || !model || !model._id || !route.data) return
             modelLoaded = true
             computation.stop()
-            Tracker.nonreactive(() => loadRouteModel(model))
+            Tracker.nonreactive(() => loadRouteModel(model, template))
         })
     } else { // else, a new model
         Session.set('from_private', undefined)
@@ -329,7 +329,7 @@ Template.alloyEditor.onRendered(function () {
         timer = Meteor.setTimeout(disableExec, 5*60*1000)
 })
 
-function loadRouteModel(model) {
+function loadRouteModel(model, template) {
         // save the loaded model id for later derivations
         Session.set('last_id', model.model_id)
         // whether the followed link was private
@@ -366,9 +366,13 @@ function loadRouteModel(model) {
                 if (!model.frozenmsg)
                     Session.set('log-message', 'Static shared instance. Execute model to iterate.')
                 Session.set('log-class', 'log-info')
-                initGraphViewer('instance')
                 storeInstances([sharedDocument])
-                updateGraph(sharedDocument, false, true)
+                // Let Blaze reveal the canvas before Cytoscape measures it.
+                Tracker.afterFlush(() => {
+                    if (!template.find('#instance')) return
+                    initGraphViewer('instance')
+                    updateGraph(sharedDocument, false, true)
+                })
             } else {
                 Session.set('log-message', 'This shared instance is unavailable in the current format.')
                 Session.set('log-class', 'log-warning')

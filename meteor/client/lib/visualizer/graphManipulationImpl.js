@@ -41,11 +41,13 @@ export function initGraphViewer(element, options = {}) {
     const container = document.getElementById(element)
     container.parentElement.parentElement.removeAttribute('hidden')
     const appearance = Session.get('visualizer-appearance') || 'dark'
+    const traceStates = mountedVisualizer?.getTraceStates?.() ?? 1
 
     if (mountedVisualizer) mountedVisualizer.destroy()
 
     mountedVisualizer = createVisualizer(container, {
         appearance,
+        traceStates,
         preferences: options.preferences || Session.get('visualizer-preferences'),
         onPreferencesChange(value) {
             Session.set('visualizer-preferences', value)
