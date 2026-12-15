@@ -16,7 +16,7 @@
         "@codemirror/state": "^6.7.6",
         "@lezer/highlight": "^1.2.5",
         "@uiw/codemirror-theme-material": "^4.25.12",
-        "alloy-a4f-visualizer": "github:haslab/alloy-a4f-visualizer#v1.0.2",
+        "alloy-a4f-visualizer": "github:haslab/alloy-a4f-visualizer#v1.0.3",
         "alloy-codemirror": "github:nmacedo/alloy-codemirror-highlighting#v1.1.0",
         "classie": "^1.0.0",
         "meteor-node-stubs": "^1.2.32",
