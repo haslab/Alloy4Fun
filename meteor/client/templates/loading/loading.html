@@ -1,4 +1,6 @@
 <template name="loading">
-    <div id="loading"></div>
-    <p align="center">Loading your Alloy model, please be patient...</p>
+    <div id="loading" role="status">
+        <span class="a4f-icon-spinning">{{{icon "spinner" true}}}</span>
+        <p>Loading your Alloy model, please be patient...</p>
+    </div>
 </template>
