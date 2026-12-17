@@ -1,4 +1,4 @@
-.cbutton {
+.cbutton--effect-boris {
 	position: relative;
 	display: inline-block;
 	margin: 1em;
@@ -13,8 +13,8 @@
 	-webkit-tap-highlight-color: rgba(0, 0, 0, 0);
 }
 
-.cbutton.cbutton--click,
-.cbutton:focus {
+.cbutton--effect-boris.cbutton--click,
+.cbutton--effect-boris:focus {
 	outline: none;
 	color: #02b63e;
 }
@@ -29,7 +29,7 @@
 	pointer-events: none;
 }
 
-.cbutton::after {
+.cbutton--effect-boris::after {
 	position: absolute;
 	top: 50%;
 	left: 50%;

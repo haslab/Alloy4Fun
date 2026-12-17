@@ -13,7 +13,8 @@ import {
     defaultKeymap,
     history,
     historyKeymap,
-    indentWithTab
+    indentWithTab,
+    toggleComment
 } from '@codemirror/commands'
 import {
     drawSelection,
@@ -47,7 +48,8 @@ function alloyHighlightStyles({ operator, modifier, builtin, literal, comment })
             color: builtin
         },
         { tag: [tags.number, tags.string], color: literal },
-        { tag: tags.comment, color: comment }
+        { tag: tags.comment, color: comment },
+        { tag: tags.docComment, color: comment, fontWeight: 'bold' }
     ]
 }
 
@@ -159,6 +161,8 @@ function initializeAlloyEditor(htmlElement, options = {}) {
             placeholder('Type your Alloy model here...'),
             EditorView.lineWrapping,
             keymap.of([
+                // On layouts where / is Shift+7, Chrome can report the digit.
+                { mac: 'Cmd-Shift-7', run: toggleComment },
                 ...defaultKeymap,
                 ...historyKeymap,
                 indentWithTab,

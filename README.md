@@ -9,9 +9,8 @@ Alloy4Fun is live at http://alloy4fun.inesctec.pt, and you can get started with 
  * [Quarkus](https://quarkus.io/) hosts the generic Alloy Web API and A4F's statistics service.
  * The [Alloy visualizer](https://github.com/haslab/alloy-a4f-visualizer) displays instances and traces, and the [CodeMirror language package](https://github.com/nmacedo/alloy-codemirror-highlighting) provides editor syntax highlighting and indentation.
 
-Use the sun/moon button in the page header to switch the editor and instance
-visualizer between light and dark. The preference is saved in your browser and
-does not change the theme stored with a shared model.
+Use the sun/moon button in the page header to switch Alloy4Fun between light
+and dark. Your browser saves the preference independently of shared model themes.
 
 # Contributing and Development Guidelines
 You can contribute by looking at the [issues](issues/) section.

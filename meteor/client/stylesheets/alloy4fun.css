@@ -89,10 +89,11 @@ html {
   
 div.instanceViewer {
     width: 100%;
-    height: 400px;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    min-height: 280px;
     position: relative;
 }
-
 
 .error-gutter {
     width: 1em;
@@ -177,8 +178,19 @@ html body {
 
 /* A4F owns the visualizer slot's size; the visualizer package owns its look. */
 
-.max-width {
-    width: 100%;
+@media (min-width: 1200px) {
+    .container-fluid.alloy-workspace {
+        --workspace-controls-width: max(16.6667%, 250px);
+        padding-inline: clamp(32px, 3vw, 96px);
+    }
+
+    .alloy-workspace .workspace-canvas {
+        width: calc(100% - var(--workspace-controls-width));
+    }
+
+    .alloy-workspace .workspace-controls {
+        width: var(--workspace-controls-width);
+    }
 }
 
 .settings {
@@ -252,8 +264,9 @@ html body {
     background: url('/images/loading.gif') no-repeat center center;
 }
 
-#log{
-    margin-top:10px;
+.execution-log {
+    clear: both;
+    margin-top: 10px;
 }
 
 .shapePickerTarget.settings {

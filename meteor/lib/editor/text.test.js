@@ -26,12 +26,17 @@ describe("editor text util functions", function() {
         chai.assert.isFalse(containsValidSecret("something//SECRET\n"))
         chai.assert.isFalse(containsValidSecret("something\n//SECRET\nthis is the secret"))
         chai.assert.isFalse(containsValidSecret("\n//SECRET\nthis is the secret"))
+        chai.assert.isFalse(containsValidSecret("//SECRET\npredicate is not a paragraph keyword"))
     });
     it("identifies valid secrets", function() {
         chai.assert.isTrue(containsValidSecret(" //SECRET\nsig a {}"))
         chai.assert.isTrue(containsValidSecret("//SECRET\nsig a {}"))
         chai.assert.isTrue(containsValidSecret("//SECRET  \nsig a {}"))
         chai.assert.isTrue(containsValidSecret("sig a {} //SECRET\nsig b {}"))
+    });
+    it("keeps a compact public command after a secret paragraph", function() {
+        const secret = "//SECRET\nsig Hidden {}"
+        assert.deepEqual(extractSecrets(secret + "\nrun{}"), { public: "\nrun{}", secret })
     });
     it("identifies correct commands in code", function() {
         let code = `
